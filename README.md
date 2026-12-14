@@ -1,6 +1,6 @@
 # DeepSeek & Ollama Price Clock
 
-Chrome and Firefox extension (Manifest V3) that shows DeepSeek or Ollama pricing at a glance. Choose a pricing provider in the popup; the toolbar icon, countdown, timeline, upcoming windows, and optional alerts follow that provider. DeepSeek is the default, and your selection is saved across browser restarts. The toolbar icon shows the DeepSeek whale on green during off-peak (half price) and on red during peak for the tracked DeepSeek models.
+Chrome and Firefox extension (Manifest V3) that shows DeepSeek or Ollama pricing at a glance. Choose a pricing provider in the popup; the toolbar icon, countdown, timeline, upcoming windows, and optional alerts follow that provider. DeepSeek is the default, and your selection is saved across browser restarts. The toolbar icon shows the DeepSeek whale on green during off-peak (half price) and on red during peak for the tracked DeepSeek models. The experimental [Mac menu-bar app](#macos-menu-bar-app) tracks DeepSeek only.
 
 <img width="363" height="134" alt="Toolbar icon: green whale for off-peak, red whale for peak" src="https://github.com/user-attachments/assets/c7245722-88d9-4473-bc2b-82cdc9695522" />
 
@@ -55,6 +55,35 @@ The `.xpi` is signed by Mozilla for self-distribution, so it stays installed acr
 
 If a release has no `.xpi` yet, unzip `deepseek-price-clock-firefox.zip` from it, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and pick `manifest.json`. Firefox removes temporary add-ons when it restarts.
 
+## macOS menu-bar app
+
+The same clock also runs as a native Mac menu-bar app, no browser needed. The menu bar shows a green whale for off-peak and a red whale for peak. Click it for the countdown, the 24-hour timeline, the upcoming price windows and the current rates. It can also notify you when the price flips and start at login.
+
+> [!WARNING]
+> **Experimental.** The Mac app was contributed by the community and is new. It has automated tests, but it has not been tried on many Macs yet, so you may run into issues. If something looks wrong, please [open an issue](https://github.com/deepakness/deepseek-price-clock/issues/new) with your macOS version and what you saw.
+
+Requires macOS 14 (Sonoma) or newer on an Apple Silicon Mac (M1 or later).
+
+### Install
+
+1. Download [`DeepSeek-Price-Clock-macOS.zip`](https://github.com/deepakness/deepseek-price-clock/releases/download/macos-v1.0.1/DeepSeek-Price-Clock-macOS.zip) from the [macOS release](https://github.com/deepakness/deepseek-price-clock/releases/tag/macos-v1.0.1) and double-click it to unzip.
+2. Drag **DeepSeek Price Clock.app** into your **Applications** folder.
+3. Open it. macOS will block it the first time, because the app is not signed or notarized with Apple (that costs a paid developer account). To allow it, open **System Settings → Privacy & Security**, scroll down, and click **Open Anyway** next to the DeepSeek Price Clock message. Or run this once in Terminal:
+
+   ```sh
+   xattr -dr com.apple.quarantine "/Applications/DeepSeek Price Clock.app"
+   ```
+
+4. Look for the whale in the menu bar, at the top right of the screen. The app has no Dock icon and no window of its own.
+
+In the panel you can switch between Local and UTC time, turn on **Notify me when the price flips** (macOS asks for permission the first time), and tick **Launch at login**.
+
+To update, quit the app from its panel, replace the app in Applications with the newer download, and open it again. You may need to allow it in Privacy & Security once more.
+
+To uninstall, untick **Launch at login**, click **Quit** in the panel, and move the app from Applications to the Trash.
+
+To build it yourself from source (needs full Xcode, not only the Command Line Tools), see [`macos/README.md`](macos/README.md).
+
 ## How it works
 
 - `price.js` holds provider settings and peak/off-peak logic. DeepSeek's rules are ported from [deepakness.com/deepseek](https://deepakness.com/deepseek/) — keep those rules in sync. Ollama uses its own UTC weekday schedule.
@@ -70,6 +99,8 @@ If a release has no `.xpi` yet, unzip `deepseek-price-clock-firefox.zip` from it
 2. Tag and push: `git tag v1.3.1 && git push origin v1.3.1` (the tag must match the version).
 3. The [Release workflow](.github/workflows/release.yml) builds both browsers and attaches `deepseek-price-clock-chrome.zip` and `deepseek-price-clock-firefox.zip` to a new GitHub release.
 4. Run `./sign-firefox.sh` locally. It has Mozilla sign the Firefox build as an unlisted add-on and attaches `deepseek-price-clock-firefox.xpi` to the same release. It reads [AMO API keys](https://addons.mozilla.org/developers/addon/api/key/) from the macOS Keychain; the top of the script shows how to store them. Mozilla signs each version only once.
+
+The Mac app is released separately. Bump `CFBundleShortVersionString` in `macos/Resources/Info.plist`, then tag and push `macos-vX.Y.Z` with the same version. The [macOS Release workflow](.github/workflows/macos-release.yml) runs the tests, builds the app on a GitHub macOS runner, and attaches `DeepSeek-Price-Clock-macOS.zip` to a pre-release that is never marked as latest, so the extension download links keep working. Update the version in the README's macOS download link afterwards.
 
 ## License
 
